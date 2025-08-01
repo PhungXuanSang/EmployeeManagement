@@ -1,0 +1,116 @@
+@model List<AttendanceDashboardViewModel>
+
+@{
+    ViewData["Title"] = "Bảng Điểm Danh Nhân Viên";
+}
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h3 class="card-title">Bảng Điểm Danh Nhân Viên</h3>
+                </div>
+                <div class="col-auto">
+                    <form asp-action="AttendanceDashboard" method="get" class="d-flex align-items-center">
+                        <input type="date" name="date" value="@ViewBag.SelectedDate.ToString("yyyy-MM-dd")" class="form-control me-2" style="width: 150px;" />
+                        <button type="submit" class="btn btn-primary">Xem</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>Mã NV</th>
+                            <th>Tên Nhân Viên</th>
+                            <th>Phòng Ban</th>
+                            <th>Trạng Thái</th>
+                            <th>Giờ Vào</th>
+                            <th>Giờ Ra</th>
+                            <th>Ghi Chú</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var employee in Model)
+                        {
+                            <tr class="@GetRowClass(employee)">
+                                <td>@employee.EmployeeCode</td>
+                                <td>@employee.EmployeeName</td>
+                                <td>@employee.Department</td>
+                                <td>@GetStatusText(employee.Status)</td>
+                                <td>@(employee.CheckInTime?.ToString("HH:mm") ?? "---")</td>
+                                <td>@(employee.CheckOutTime?.ToString("HH:mm") ?? "---")</td>
+                                <td>
+                                    @switch (employee.Status)
+                                    {
+                                        case AttendanceStatus.Late:
+                                            <span class="badge bg-warning">Đi Trễ</span>
+                                            @if (employee.HasPermission)
+                                            {
+                                                <span class="badge bg-success ms-1">Có Phép</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger ms-1">Không Phép</span>
+                                            }
+                                            break;
+                                        case AttendanceStatus.Absent:
+                                            @if (employee.HasPermission)
+                                            {
+                                                <span class="badge bg-success">Nghỉ Có Phép</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">Vắng Không Phép</span>
+                                            }
+                                            break;
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Thêm các tính năng tương tác nếu cần
+        $(document).ready(function() {
+            // Ví dụ: Highlight dòng khi hover
+            $('.table-hover tbody tr').hover(
+                function() { $(this).addClass('table-active'); },
+                function() { $(this).removeClass('table-active'); }
+            );
+        });
+    </script>
+}
+
+@functions {
+    private string GetRowClass(AttendanceDashboardViewModel employee)
+    {
+        return employee.Status switch
+        {
+            AttendanceStatus.Present => "",
+            AttendanceStatus.Late => "table-warning",
+            AttendanceStatus.Absent => "table-danger",
+            _ => ""
+        };
+    }
+
+    private string GetStatusText(AttendanceStatus status)
+    {
+        return status switch
+        {
+            AttendanceStatus.Present => "Có Mặt",
+            AttendanceStatus.Late => "Đi Trễ",
+            AttendanceStatus.Absent => "Vắng",
+            _ => "Không Xác Định"
+        };
+    }
+}

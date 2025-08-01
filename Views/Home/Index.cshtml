@@ -1,0 +1,155 @@
+﻿@model MyWeb.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Tổng quan</h1>
+        <div class="btn-group">
+            <button type="button" class="btn btn-outline-secondary">
+                <i class="bi bi-calendar3"></i> Tháng @DateTime.Now.ToString("dd/MM/yyyy")
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3>@(Model?.TotalEmployees ?? 0)</h3>
+                        <p>Tổng số nhân viên</p>
+                    </div>
+                    <div>
+                        <i class="bi bi-people fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card" style="background: linear-gradient(45deg, #28a745, #1e7e34);">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3>@(Model?.TotalDepartments ?? 0)</h3>
+                        <p>Phòng ban</p>
+                    </div>
+                    <div>
+                        <i class="bi bi-building fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card" style="background: linear-gradient(45deg, #ffc107, #d39e00);">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3>@(Model?.MonthlyAttendance?.FirstOrDefault(x => x.IsPresent)?.Count ?? 0)</h3>
+                        <p>Có mặt hôm nay</p>
+                    </div>
+                    <div>
+                        <i class="bi bi-calendar-check fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stats-card" style="background: linear-gradient(45deg, #17a2b8, #117a8b);">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3>@(Model?.MonthlySalaries.ToString("N0") ?? "0")đ</h3>
+                        <p>Tổng lương tháng</p>
+                    </div>
+                    <div>
+                        <i class="bi bi-cash fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Hoạt động gần đây</h5>
+                    <button class="btn btn-sm btn-outline-primary">Xem tất cả</button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nhân viên</th>
+                                    <th>Hoạt động</th>
+                                    <th>Thời gian</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model?.RecentActivities != null)
+                                {
+                                    @foreach (var activity in Model.RecentActivities)
+                                    {
+                                        <tr>
+                                            <td>@activity.EmployeeName</td>
+                                            <td>@activity.Action</td>
+                                            <td>@activity.Time.ToString("HH:mm")</td>   
+                                            <td>
+                                                @{
+                                                    var isLate = activity.Time.TimeOfDay > new TimeSpan(8, 30, 0); // Giả sử giờ làm việc bắt đầu lúc 9:00
+                                                    var badgeClass = isLate ? "bg-warning" : "bg-success";
+                                                    var status = isLate ? "Trễ" : "Đúng giờ";
+                                                }
+                                                <span class="badge @badgeClass">@status</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center">Không có hoạt động gần đây</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Thống kê phòng ban</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model?.DepartmentStats != null)
+                    {
+                        @foreach (var department in Model.DepartmentStats)
+                        {
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>@department.Name</span>
+                                    <span class="badge bg-primary">@department.EmployeeCount Nhân Viên</span>
+                                </div>
+                                <div class="progress">
+                                    @{
+                                        var percentage = department.EmployeeCount > 0 ? (department.EmployeeCount * 100 / Model.TotalEmployees) : 0;
+                                    }
+                                    <div class="progress-bar" role="progressbar" style="width: @percentage%;" aria-valuenow="@percentage" aria-valuemin="0" aria-valuemax="100">
+                                        @department.EmployeeCount
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-center">Không có dữ liệu phòng ban</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

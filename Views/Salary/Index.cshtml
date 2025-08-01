@@ -1,0 +1,126 @@
+@model IEnumerable<MyWeb.Models.Salary>
+@{
+    ViewData["Title"] = "Quản lý lương";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Quản lý lương</h1>
+        <a asp-action="Generate" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Tạo bảng lương
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            @TempData["Info"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-body">
+            <form method="get" class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <label class="form-label">Tháng</label>
+                    <select name="month" class="form-select">
+                        @for (int i = 1; i <= 12; i++)
+                        {
+                            <option value="@i" selected="@(i == ViewBag.CurrentMonth)">Tháng @i</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Năm</label>
+                    <select name="year" class="form-select">
+                        @for (int i = DateTime.Now.Year - 2; i <= DateTime.Now.Year + 1; i++)
+                        {
+                            <option value="@i" selected="@(i == ViewBag.CurrentYear)">Năm @i</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Phòng ban</label>
+                    <select name="departmentId" class="form-select" asp-items="ViewBag.Departments">
+                        <option value="">Tất cả phòng ban</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">Lọc</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Mã NV</th>
+                            <th>Họ và tên</th>
+                            <th>Phòng ban</th>
+                            <th>Tháng/Năm</th>
+                            <th>Số ngày làm việc</th>
+                            <th>Số ngày đi muộn</th>
+                            <th>Lương cơ bản</th>
+                            <th>Phụ cấp</th>
+                            <th>Thưởng</th>
+                            <th>Thưởng chuyên cần</th>
+                            <th>Khấu trừ</th>
+                            <th>Thực nhận</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Employee?.Code</td>
+                                <td>@item.Employee?.FullName</td>
+                                <td>@item.Employee?.Department?.Name</td>
+                                <td>@item.Month/@item.Year</td>
+                                <td>@item.TotalWorkingDays</td>
+                                <td>@item.TotalLateDays</td>
+                                <td>@item.BaseSalary.ToString("N0")đ</td>
+                                <td>@item.Allowance.ToString("N0")đ</td>
+                                <td>@item.Bonuses.ToString("N0")đ</td>
+                                <td>@item.AttendanceBonus.ToString("N0")đ</td>
+                                <td>@item.Deductions.ToString("N0")đ</td>
+                                <td>@item.NetSalary.ToString("N0")đ</td>
+                                <td>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (ViewBag.TotalPages > 1)
+            {
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", new { page = i, month = ViewBag.CurrentMonth, year = ViewBag.CurrentYear, departmentId = ViewBag.CurrentDepartment })">
+                                    @i
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div> 

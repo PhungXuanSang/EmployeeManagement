@@ -1,0 +1,145 @@
+@model IEnumerable<MyWeb.Models.Attendance>
+@using MyWeb.Extensions
+
+@{
+    ViewData["Title"] = "Điểm danh";
+}
+
+<div class="container-fluid">
+    <h2 class="mb-4">Điểm danh</h2>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Điểm danh hôm nay</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    @if (ViewBag.TodayAttendance == null)
+                    {
+                        <form asp-action="CheckIn" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-box-arrow-in-right"></i> Check In
+                            </button>
+                        </form>
+                    }
+                    else if (ViewBag.TodayAttendance.CheckOutTime == null)
+                    {
+                        <form asp-action="CheckOut" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-box-arrow-left"></i> Check Out
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success">
+                            Bạn đã hoàn thành điểm danh hôm nay!
+                        </div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    @if (ViewBag.TodayAttendance != null)
+                    {
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-subtitle mb-2 text-muted">Thông tin điểm danh hôm nay</h6>
+                                <p>
+                                    <strong>Giờ vào:</strong> 
+                                    @(ViewBag.TodayAttendance.CheckInTime?.ToString("HH:mm") ?? "Chưa check in")
+                                </p>
+                                <p>
+                                    <strong>Giờ ra:</strong> 
+                                    @(ViewBag.TodayAttendance.CheckOutTime?.ToString("HH:mm") ?? "Chưa check out")
+                                </p>
+                                <p>
+                                    <strong>Trạng thái:</strong>
+                                    @switch (ViewBag.TodayAttendance.Status)
+                                    {
+                                        case AttendanceStatus.Present:
+                                            <span class="badge bg-success">Có mặt</span>
+                                            break;
+                                        case AttendanceStatus.Late:
+                                            <span class="badge bg-warning">Đi trễ</span>
+                                            break;
+                                        case AttendanceStatus.Absent:
+                                            <span class="badge bg-danger">Vắng mặt</span>
+                                            break;
+                                    }
+                                </p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Lịch sử điểm danh tháng này</h5>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Ngày</th>
+                            <th>Giờ vào</th>
+                            <th>Giờ ra</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Date.ToString("dd/MM/yyyy")</td>
+                                <td>@(item.CheckInTime?.ToString("HH:mm") ?? "Không có")</td>
+                                <td>@(item.CheckOutTime?.ToString("HH:mm") ?? "Không có")</td>
+                                <td>
+                                    @switch (item.Status)
+                                    {
+                                        case AttendanceStatus.Present:
+                                            <span class="badge bg-success">Có mặt</span>
+                                            break;
+                                        case AttendanceStatus.Late:
+                                            <span class="badge bg-warning">Đi trễ</span>
+                                            break;
+                                        case AttendanceStatus.Absent:
+                                            <span class="badge bg-danger">Vắng mặt</span>
+                                            break;
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (ViewBag.TotalPages > 1)
+            {
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", new { page = i })">
+                                    @i
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Thêm hiệu ứng hover cho bảng
+            $('.table-striped tbody tr').hover(
+                function() { $(this).addClass('table-active'); },
+                function() { $(this).removeClass('table-active'); }
+            );
+        });
+    </script>
+} 

@@ -1,0 +1,143 @@
+@model List<LeaveRequest>
+@using MyWeb.Extensions
+@using MyWeb.Models
+
+@{
+    ViewData["Title"] = "Phê Duyệt Yêu Cầu Xin Phép";
+}
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Phê Duyệt Yêu Cầu Xin Phép</h3>
+        </div>
+        
+        <form method="get" class="d-flex align-items-center gap-2" style="margin-bottom:0;">
+            <label for="filterDate" class="form-label mb-0 me-2">Lọc theo ngày:</label>
+
+            <input 
+                type="date" 
+                id="filterDate" 
+                name="filterDate" 
+                class="form-control"
+                value="@ViewData["filterDate"]"
+                style="width: 180px;" />
+
+            <button type="submit" class="btn btn-outline-secondary ms-2">
+                <i class="bi bi-funnel"></i> Lọc
+            </button>
+
+        @if (!string.IsNullOrEmpty(Context.Request.Query["filterDate"]))
+            {
+                <a asp-action="Approval" class="btn btn-link ms-2">Bỏ lọc</a>
+            }
+        </form>
+        <div class="card-body">
+            @if (TempData["Message"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["Message"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (Model.Any())
+            {
+                <div class="d-flex justify-content-center" >
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th style="vertical-align: middle; text-align: center;">Nhân Viên</th>
+                                <th style="vertical-align: middle; text-align: center;">Ngày</th>
+                                <th style="vertical-align: middle; text-align: center;">Loại Yêu Cầu</th>
+                                <th style="vertical-align: middle; text-align: center;">Lý Do</th>
+                                <th style="vertical-align: middle; text-align: center;">Trạng Thái</th>
+                                <th style="vertical-align: middle; text-align: center;">Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var request in Model)
+                            {
+                                var rowClass = request.Status == LeaveRequestStatus.Pending ? "table-warning"
+                                    : request.Status == LeaveRequestStatus.Approved ? "table-success"
+                                    : request.Status == LeaveRequestStatus.Rejected ? "table-danger"
+                                    : "";
+                                <tr class="@rowClass">
+                                    <td style="vertical-align: middle; text-align: center;">@request.Employee?.FullName</td>
+                                    <td style="vertical-align: middle; text-align: center;">@request.Date.ToString("dd/MM/yyyy")</td>
+                                    <td style="vertical-align: middle; text-align: center;">@request.RequestType.GetDisplayName()</td>
+                                    <td style="vertical-align: middle; text-align: center;">@request.Reason</td>
+                                    <td style="vertical-align: middle; text-align: center;">@request.Status.GetDisplayName()</td>
+                                    <td style="vertical-align: middle; text-align: center;">
+                                        
+                                        <div class="btn-group" role="group">
+                                            <form asp-action="ApproveRequest" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@request.Id" />
+                                                <input type="hidden" name="isApproved" value="true" />
+                                                <button type="submit" class="btn btn-success btn-sm me-1" onclick="return confirmApproval(true)">
+                                                    <i class="bi bi-check-circle me-1"></i>Phê Duyệt
+                                                </button>
+                                            </form>
+                                            <form asp-action="ApproveRequest" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@request.Id" />
+                                                <input type="hidden" name="isApproved" value="false" />
+                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirmApproval(false)">
+                                                    <i class="bi bi-x-circle me-1"></i>Từ Chối
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info text-center">
+                    Không có yêu cầu xin phép nào chờ phê duyệt.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        function confirmApproval(isApproved) {
+            var action = isApproved ? "phê duyệt" : "từ chối";
+            var notes = prompt("Nhập ghi chú (tùy chọn):");
+            
+            // Nếu người dùng nhấn Cancel, trả về false để ngăn submit
+            if (notes === null) {
+                return false;
+            }
+
+            // Thêm ghi chú vào form
+            var form = event.target.closest('form');
+            var notesInput = document.createElement('input');
+            notesInput.type = 'hidden';
+            notesInput.name = 'notes';
+            notesInput.value = notes || '';
+            form.appendChild(notesInput);
+
+            return confirm(`Bạn có chắc chắn muốn ${action} yêu cầu này không?`);
+        }
+
+        $(document).ready(function() {
+            $('.table-hover tbody tr').hover(
+                function() { $(this).addClass('table-active'); },
+                function() { $(this).removeClass('table-active'); }
+            );
+        });
+        
+    </script>
+}

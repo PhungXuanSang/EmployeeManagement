@@ -1,0 +1,195 @@
+@model IEnumerable<MyWeb.Models.Employee>
+@using System.Security.Claims
+@using MyWeb.Extensions
+@{
+    ViewData["Title"] = "Danh sách nhân viên";
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Danh sách nhân viên</h1>
+        <div>
+            @if (isAdmin)
+            {
+                <a asp-action="Create" class="btn btn-primary me-2">
+                    <i class="bi bi-plus"></i> Thêm nhân viên
+                </a>
+                <a asp-action="UpdatePositions" class="btn btn-warning me-2" onclick="return confirm('Bạn có chắc chắn muốn cập nhật chức vụ cho tất cả nhân viên?')">
+                    <i class="bi bi-arrow-clockwise"></i> Cập nhật chức vụ
+                </a>
+            }
+            <a asp-action="ExportToExcel" class="btn btn-success me-2">
+                <i class="bi bi-file-earmark-excel"></i> Xuất Excel
+            </a>
+            @if (isAdmin)
+            {
+                <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#importModal">
+                    <i class="bi bi-file-earmark-excel"></i> Nhập Excel
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="card-body">
+            <form method="get" class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" name="searchString" class="form-control" placeholder="Tìm kiếm nhân viên..."
+                               value="@ViewBag.SearchString">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select name="departmentId" class="form-select" asp-items="ViewBag.Departments">
+                        <option value="">Tất cả phòng ban</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Mã NV</th>
+                            <th>Họ và tên</th>
+                            <th>Email</th>
+                            <th>Điện thoại</th>
+                            <th>Phòng ban</th>
+                            <th>Chức vụ</th>
+                            <th>Lương cơ bản</th>
+                            @if (isAdmin || User.IsInRole("HR"))
+                            {
+                                <th>Thao tác</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Code</td>
+                                <td>@item.FullName</td>
+                                <td>@item.Email</td>
+                                <td>@item.PhoneNumber</td>
+                                <td>@item.Department?.Name</td>
+                               <td>@item.Position.GetDisplayName()</td>
+                                <td>@item.BaseSalary.ToString("N0")đ</td>
+                                @if (isAdmin || User.IsInRole("HR"))
+                                {
+                                    <td>
+                                        <div class="btn-group">
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Sửa">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            @if (isAdmin)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                        onclick="confirmDelete(@item.Id, '@item.FullName')" title="Xóa">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (ViewBag.TotalPages > 1)
+            {
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", new { page = i, searchString = ViewBag.SearchString, departmentId = ViewBag.DepartmentId })">
+                                    @i
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+@if (isAdmin)
+{
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Xác nhận xóa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Bạn có chắc chắn muốn xóa nhân viên <span id="employeeName"></span>?
+                </div>
+                <div class="modal-footer">
+                    <form id="deleteForm" asp-action="Delete" method="post">
+                        <input type="hidden" name="id" id="employeeId" />
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-danger">Xóa</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Import Modal -->
+<div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="importModalLabel">Nhập dữ liệu từ Excel</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="ImportFromExcel" method="post" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Chọn file Excel (.xlsx)</label>
+                        <input type="file" class="form-control" id="file" name="file" accept=".xlsx" required>
+                    </div>
+                    <div class="alert alert-info">
+                        <h6>Lưu ý:</h6>
+                        <ul class="mb-0">
+                            <li>File Excel phải có định dạng .xlsx</li>
+                            <li>Cấu trúc file phải giống như file xuất Excel</li>
+                            <li>Nhân viên có mã trùng sẽ được bỏ qua</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Nhập dữ liệu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @if (isAdmin)
+    {
+        <script>
+            function confirmDelete(id, name) {
+                document.getElementById('employeeId').value = id;
+                document.getElementById('employeeName').textContent = name;
+                new bootstrap.Modal(document.getElementById('deleteModal')).show();
+            }
+        </script>
+    }
+} 

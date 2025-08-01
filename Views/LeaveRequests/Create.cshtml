@@ -1,0 +1,92 @@
+@model LeaveRequest
+@using MyWeb.Extensions
+@using MyWeb.Models
+
+@{
+    ViewData["Title"] = "Tạo Yêu Cầu Xin Phép";
+}
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Tạo Yêu Cầu Xin Phép</h3>
+        </div>
+        <div class="card-body">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    <strong>Lỗi:</strong>
+                    <ul>
+                        @foreach (var modelState in ViewData.ModelState.Values)
+                        {
+                            @foreach (var error in modelState.Errors)
+                            {
+                                <li>@error.ErrorMessage</li>
+                            }
+                        }
+                    </ul>
+                </div>
+            }
+
+            <form asp-action="Create" method="post">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="RequestType" class="form-label">Loại Yêu Cầu</label>
+                        <select asp-for="RequestType" asp-items="Html.GetEnumSelectList<LeaveRequestType>()" class="form-select">
+                            <option value="">Chọn loại yêu cầu</option>
+                        </select>
+                        <span asp-validation-for="RequestType" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Date" class="form-label">Ngày</label>
+                        <input asp-for="Date" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="Date" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <label asp-for="Reason" class="form-label">Lý Do</label>
+                        <textarea asp-for="Reason" class="form-control" rows="3" placeholder="Nhập lý do xin phép (tùy chọn)"></textarea>
+                        <span asp-validation-for="Reason" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send me-1"></i>Gửi Yêu Cầu
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Quay Lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function() {
+            // Ngăn chặn submit form nếu không chọn loại yêu cầu
+            $('form').on('submit', function(e) {
+                var requestType = $('#RequestType').val();
+                var date = $('#Date').val();
+
+                if (!requestType) {
+                    e.preventDefault();
+                    alert('Vui lòng chọn loại yêu cầu');
+                    return false;
+                }
+
+                if (!date) {
+                    e.preventDefault();
+                    alert('Vui lòng chọn ngày');
+                    return false;
+                }
+
+                return true;
+            });
+        });
+    </script>
+}
