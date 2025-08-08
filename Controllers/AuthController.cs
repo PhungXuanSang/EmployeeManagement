@@ -65,7 +65,8 @@ namespace MyWeb.Controllers
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.Name, user.Username),
-                new Claim(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User"),
+                // new Claim(ClaimTypes.Role, user.IsAdmin ? "Admin" : "User"),
+                new Claim(ClaimTypes.Role, user.Role.ToString()), // Sử dụng Role enum
                 new Claim("EmployeeId", user.EmployeeId.ToString()) // Thêm dòng này
             };
 

@@ -452,13 +452,13 @@ namespace MyWeb.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private UserRole GetRoleFromPosition(Position position)
+        private static UserRole GetRoleFromPosition(Position position)
         {
             return position switch
             {
                 Position.Admin => UserRole.Employee, // Default to Employee role
                 Position.Manager => UserRole.HR,
-                Position.DeputyManager => UserRole.HR,
+                // Position.DeputyManager => UserRole.HR,
                 _ => UserRole.Employee
             };
         }

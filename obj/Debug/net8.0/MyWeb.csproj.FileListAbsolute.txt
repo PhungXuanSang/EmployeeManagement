@@ -111,3 +111,4 @@ D:\C#\MyWeb\obj\Debug\net8.0\refint\MyWeb.dll
 D:\C#\MyWeb\obj\Debug\net8.0\MyWeb.pdb
 D:\C#\MyWeb\obj\Debug\net8.0\MyWeb.genruntimeconfig.cache
 D:\C#\MyWeb\obj\Debug\net8.0\ref\MyWeb.dll
+D:\C#\MyWeb\obj\Debug\net8.0\MyWeb.sourcelink.json
